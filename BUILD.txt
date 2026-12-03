@@ -1,0 +1,39 @@
+Pixel回复增强 · 0.5.1
+
+准备 JDK 17、Android SDK Platform 36 和 Build Tools 36.0.0。设置 JAVA_HOME 为 JDK 根目录，ANDROID_HOME 为 SDK 根目录。可以用 Android SDK Command-line Tools 安装编译组件。
+
+    sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+Windows
+
+在工程根目录执行以下命令，生成不可调试的 release APK，使用本机 Android 调试密钥签名，并校验 APK 签名、对齐和 SHA-256。
+
+    .\build.ps1
+
+如需使用自己的签名密钥，请指定文件和别名。apksigner 会按需交互询问密码。
+
+    .\build.ps1 -KeyStore '..\keys\my-release.jks' -KeyAlias release
+
+macOS / Linux
+
+    sh ./gradlew --no-daemon -PlocalTestSignature=true :app:assembleRelease
+    "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
+    "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 app/build/outputs/apk/release/app-release.apk
+
+如需自选密钥，省略 -PlocalTestSignature=true，构建后对 app-release-unsigned.apk 执行 apksigner sign，再做签名与对齐校验。
+
+输出与依赖
+
+签名成品位于 app/build/outputs/apk/release/app-release.apk。更新已安装的同包名模块需要沿用该版本的签名密钥。自行构建时，签名证书和 APK 文件摘要依赖于本地构建环境。
+
+首次构建时 wrapper 会下载并校验 Gradle 8.11.1。AGP 版本为 8.10.1。缓存齐全后 Windows 可以加 -Offline，其他平台的 Gradle 命令可以加 --offline。编译用 Xposed API 随源码提供，校验值可见 THIRD-PARTY.txt。
+
+本地逻辑测试
+
+准备 Python 3、JDK 17。在工程根目录运行以下脚本，以模拟通知和会话数据检查身份校验、一次性授权以及拒绝投递的分支。
+
+    python tests/check_recall.py
+    python tests/check_watch_actions.py
+    python tests/check_watch_host.py
+    python tests/check_watch_source.py
+    python tests/check_watch_tickets.py

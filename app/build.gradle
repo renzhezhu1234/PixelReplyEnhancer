@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'dev.local.wechatlite'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId 'dev.local.wechatlite'
+        minSdk 33
+        targetSdk 36
+        versionCode 6
+        versionName '0.5.1'
+    }
+    buildFeatures {
+        buildConfig true
+    }
+    buildTypes {
+        release {
+            debuggable false
+            if (providers.gradleProperty('localTestSignature').orNull == 'true') {
+                signingConfig signingConfigs.debug
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+def xposedApi = file('compileOnly/api-82.jar')
+def xposedDigest = java.security.MessageDigest.getInstance('SHA-256')
+if (xposedDigest.digest(xposedApi.bytes).encodeHex().toString() !=
+        'f48c635f1c7469fdec0e00ad2ea0b7a6b2f5b55065784a35b7ca3a84615e8e25') {
+    throw new GradleException('Xposed API 82 JAR checksum mismatch')
+}
+dependencies {
+    compileOnly files(xposedApi)
+}
+

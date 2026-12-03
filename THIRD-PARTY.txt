@@ -1,0 +1,27 @@
+Gradle 8.11.1
+gradlew、gradlew.bat 和 gradle/wrapper/gradle-wrapper.jar 来自 Gradle
+v8.11.1 标签，参见 licenses/Gradle-LICENSE.txt、licenses/Gradle-NOTICE.txt。
+https://github.com/gradle/gradle/tree/v8.11.1
+https://gradle.org/release-checksums/
+Wrapper JAR SHA-256: 2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046
+发行包 SHA-256: f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6
+
+Xposed API 82, rovo89
+app/compileOnly/api-82.jar 来自原作者 XposedBridge 的 gh-pages 仓库。
+编译依赖的 Maven 坐标为 de.robv.android.xposed:api:82。其 POM 声明
+Apache License 2.0，参见 licenses/api-82.pom 和 licenses/Apache-2.0.txt。
+Gradle 在编译时校验 JAR 的 SHA-256。APK 只引用 API，由运行时框架提供实现。
+https://github.com/rovo89/XposedBridge/tree/gh-pages/de/robv/android/xposed/api/82
+https://github.com/rovo89/XposedBridge/wiki/Using-the-Xposed-Framework-API
+API JAR SHA-256: f48c635f1c7469fdec0e00ad2ea0b7a6b2f5b55065784a35b7ca3a84615e8e25
+
+Android Gradle Plugin 8.10.1 由构建过程从 Google 的 Maven 仓库解析。
+Android SDK、Gradle 发行包和 JDK 由构建者在本机提供。
+
+WeKit 通知进化（设计参考）
+固定版本 b51532bf3427348af824d7d704e55081fac9ca55，GPL v3。
+https://github.com/Ujhhgtg/WeKit/tree/b51532bf3427348af824d7d704e55081fac9ca55
+https://docs.wekit.ujhhgtg.dev/features/notifications/notifications-evolved
+设计参考包含手机通知的 Android RemoteInput 及按用户输入构建文本消息的路径。
+本工程的通知关联、一次性回复授权、接收器与目标版本适配采用独立 Java 实现。
+WeKit 的许可原文见 licenses/WeKit-reference-GPL-3.0.txt。APK 未附带 WeKit 或目标应用。

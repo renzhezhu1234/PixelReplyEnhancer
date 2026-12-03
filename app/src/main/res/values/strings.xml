@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pixel回复增强</string>
+    <string name="module_description">为目标应用提供收到消息防撤回和通知栏手动回复。适配目标版本 8.0.80（3202）。</string>
+    <string-array name="xposed_scope">
+        <item>com.tencent.mm</item>
+    </string-array>
+</resources>
