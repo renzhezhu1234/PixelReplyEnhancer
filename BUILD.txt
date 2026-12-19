@@ -1,4 +1,4 @@
-Pixel回复增强 · 0.5.1
+Pixel回复增强 · 0.5.2
 
 准备 JDK 17、Android SDK Platform 36 和 Build Tools 36.0.0。设置 JAVA_HOME 为 JDK 根目录，ANDROID_HOME 为 SDK 根目录。可以用 Android SDK Command-line Tools 安装编译组件。
 
@@ -32,8 +32,18 @@ macOS / Linux
 
 准备 Python 3、JDK 17。在工程根目录运行以下脚本，以模拟通知和会话数据检查身份校验、一次性授权以及拒绝投递的分支。
 
+    python tests/check_target.py
     python tests/check_recall.py
     python tests/check_watch_actions.py
     python tests/check_watch_host.py
     python tests/check_watch_source.py
     python tests/check_watch_tickets.py
+
+安装包兼容性检查
+
+如需复核 3202 或 3204 的适配，请自备对应 Google Play 版微信的 base.apk，并先用 Android SDK 的 apksigner verify --print-certs 校验签名。以下脚本只读取本地文件。运行环境为 Python 3.11 及以上、androguard 4.1.4 和 SDK Build Tools。最后一项仅验证未采用的车载回复路径。
+
+    python tools/audit_watch_source.py base.apk
+    python tools/audit_watch_host.py base.apk
+    python tools/audit_recall.py base.apk
+    python tools/audit_reply.py base.apk /path/to/dexdump
