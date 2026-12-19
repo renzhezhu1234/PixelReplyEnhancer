@@ -26,7 +26,7 @@ public final class Entry implements IXposedHookLoadPackage {
 
     private static void configure(Application app) {
         try {
-            if (!Target.OK.equals(Target.inspect(app))) {
+            if (!Target.inspect(app).matched) {
                 XposedBridge.log("PixelReply: target mismatch");
                 return;
             }

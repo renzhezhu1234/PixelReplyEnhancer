@@ -21,7 +21,7 @@ public final class StatusActivity extends Activity {
         scroll.addView(layout);
         setContentView(scroll);
         label(layout, "版本 " + BuildConfig.VERSION_NAME, 25);
-        label(layout, "目标应用 · com.tencent.mm", 19);
+        label(layout, "微信 · Google Play 8.0.80（3202、3204）", 19);
         compatibility = label(layout, "正在核对版本和安装包签名…", 16);
         label(layout, "收到消息防撤回", 19);
         label(layout, "仅对已落入本机会话、能核对服务器消息 ID 和收发方向的记录生效。", 16);
@@ -31,7 +31,7 @@ public final class StatusActivity extends Activity {
         label(layout, "此页显示安装包匹配情况。模块加载情况请在 LSPosed 查看，功能效果需用测试账号验证。", 16);
         new Thread(() -> {
             String state;
-            try { state = Target.inspect(this); }
+            try { state = Target.inspect(this).message; }
             catch (PackageManager.NameNotFoundException e) { state = "当前用户空间未检测到目标应用"; }
             catch (Exception | LinkageError e) { state = "无法读取安装包并完成核验"; }
             String result = state;

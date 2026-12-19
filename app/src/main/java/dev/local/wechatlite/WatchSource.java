@@ -15,7 +15,7 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Map;
 
-/** Validates two known, synchronous 3202 paths in the authenticated main process. */
+/** Validates the normal and LightPush paths shared by Play 3202 and 3204. */
 final class WatchSource {
     private static final String PREVIOUS = "dev.local.wechatlite.previous";
     private final ThreadLocal<Frame> frame = new ThreadLocal<>();

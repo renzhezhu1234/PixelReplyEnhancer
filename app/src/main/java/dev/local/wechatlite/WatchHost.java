@@ -6,7 +6,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.regex.Pattern;
 
-/** The exact Play 3202 adapter. Every member is resolved before installing the reply action. */
+/** Play 3202 and 3204 share this adapter. Resolve every member before installing the reply action. */
 final class WatchHost {
     private static final Pattern PERSON = Pattern.compile("[A-Za-z][A-Za-z0-9_-]{0,68}");
     private final Method ready, account, userToken, ownerName, queue, service;
