@@ -64,6 +64,7 @@ classes = {
      row.field_verifyFlag=8; assertThat(host.session(peer)==null); row.field_verifyFlag=0;
      row.field_deleteFlag=1; assertThat(host.session(peer)==null); row.field_deleteFlag=0;
      row.field_openImAppid="org"; assertThat(host.session(peer)==null); row.field_openImAppid=null;
+     row.field_type=0; assertThat(host.session(peer)==null); row.field_type=1;
      row.field_type=33; assertThat(host.session(peer)==null); row.field_type=1;
      row.field_username="Old-name_2006"; row.field_verifyFlag=2;
      assertThat(host.session("Old-name_2006")==ticket);
@@ -75,6 +76,13 @@ classes = {
      row.field_username="wxid_wi_test"; assertThat(host.session("wxid_wi_test")==null);
      row.field_username="phacct_test"; assertThat(host.session("phacct_test")==null);
      row.field_username=peer; row.field_verifyFlag=0;
+     // A previously eligible notification must not authorize a reply after the roster changes.
+     row.field_username="wxid_two"; host.sendOnce(ticket,peer,"example");
+     assertThat(w71.s0.inserts==0 && fr0.j1.queue.count==0); row.field_username=peer;
+     row.field_deleteFlag=1; host.sendOnce(ticket,peer,"example");
+     assertThat(w71.s0.inserts==0 && fr0.j1.queue.count==0); row.field_deleteFlag=0;
+     com.tencent.mm.storage.k4.row=null; host.sendOnce(ticket,peer,"example");
+     assertThat(w71.s0.inserts==0 && fr0.j1.queue.count==0); com.tencent.mm.storage.k4.row=row;
      host.sendOnce(ticket,peer,"example"); assertThat(w71.s0.inserts==1 && fr0.j1.queue.count==1);
      fr0.f.v.token=new sl.w(); // same UIN, different account lifetime
      host.sendOnce(ticket,peer,"example"); assertThat(w71.s0.inserts==1);
