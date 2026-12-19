@@ -12,9 +12,12 @@ logger.remove()
 parser = argparse.ArgumentParser()
 parser.add_argument("apk", help="Base APK, already verified with Android apksigner")
 args = parser.parse_args()
-expected_hash = "098fa3574e188a8b36bf85cef67db1fb312675a7fb94992052ebeca413ec4bcd"
+expected_hashes = {
+    "098fa3574e188a8b36bf85cef67db1fb312675a7fb94992052ebeca413ec4bcd",  # 3202
+    "0139420a0a3157ba0ee12aebafe14171b3b86d9bb8b291615196db060e28a719",  # 3204
+}
 with open(args.apk, "rb") as input_file:
-    if hashlib.file_digest(input_file, "sha256").hexdigest() != expected_hash:
+    if hashlib.file_digest(input_file, "sha256").hexdigest() not in expected_hashes:
         raise SystemExit("Unsupported base SHA-256")
 
 target = ("Lc61/t;", "c", "(Ljava/lang/String;JLcom/tencent/mm/modelbase/p0;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V")

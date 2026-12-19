@@ -1,4 +1,4 @@
-"""Verify the Android Auto reply findings in a locally supplied Play 3202 base APK.
+"""Verify the Android Auto reply findings in a locally supplied Play 3202 or 3204 base APK.
 
 Usage: python tools/audit_reply.py path/to/base.apk path/to/build-tools/36.0.0/dexdump
 Requires Python 3.8+ and Android SDK Build Tools. Reads files only, never contacts a phone.
@@ -12,7 +12,10 @@ import tempfile
 import zipfile
 
 
-EXPECTED_SHA256 = "098fa3574e188a8b36bf85cef67db1fb312675a7fb94992052ebeca413ec4bcd"
+EXPECTED_SHA256 = {
+    "098fa3574e188a8b36bf85cef67db1fb312675a7fb94992052ebeca413ec4bcd",  # 3202
+    "0139420a0a3157ba0ee12aebafe14171b3b86d9bb8b291615196db060e28a719",  # 3204
+}
 
 # Methods and fragments from the exact inspected classes12 DEX. Order matters.
 # Finding these fragments in an unrelated method would not establish these results.
@@ -67,12 +70,12 @@ def main():
     parser.add_argument('base_apk', type=Path)
     parser.add_argument('dexdump', type=Path)
     args = parser.parse_args()
-    if sha256(args.base_apk) != EXPECTED_SHA256:
+    if sha256(args.base_apk) not in EXPECTED_SHA256:
         raise SystemExit('Unrecognized base APK. Reply remains disabled.')
     if not verify_sites(args.dexdump, args.base_apk):
         raise SystemExit('Could not reproduce the inspected sites. Reply remains disabled.')
     print('Verified 3 call sites in the pinned base APK. The native car receiver supplies')
-    print('the reply text to its logger. No module reply route is enabled for this profile.')
+    print('the reply text to its logger. The module does not use this native car receiver.')
 
 
 if __name__ == '__main__':

@@ -1,4 +1,4 @@
-"""Offline verification of the exact 3202 send profile, for Python 3.11+ and androguard 4.1.4."""
+"""Offline verification of the Play 3202/3204 send profile, for Python 3.11+ and androguard 4.1.4."""
 import argparse
 from collections import Counter
 import hashlib
@@ -13,9 +13,14 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("apk")
 args = parser.parse_args()
 logger.remove()
+profiles = {
+    "098fa3574e188a8b36bf85cef67db1fb312675a7fb94992052ebeca413ec4bcd": 3202,
+    "0139420a0a3157ba0ee12aebafe14171b3b86d9bb8b291615196db060e28a719": 3204,
+}
 with open(args.apk, "rb") as src:
-    if hashlib.file_digest(src, "sha256").hexdigest() != "098fa3574e188a8b36bf85cef67db1fb312675a7fb94992052ebeca413ec4bcd":
-        raise SystemExit("Unsupported base APK")
+    profile = profiles.get(hashlib.file_digest(src, "sha256").hexdigest())
+if profile is None:
+    raise SystemExit("Unsupported base APK")
 
 # owner, method/field name, exact signature, static flag; no name-only fallbacks.
 spec = """
@@ -102,5 +107,5 @@ if any(classes[key] != 1 for key in owners): raise SystemExit("Class missing/dup
 if any(found[key] != 1 for key in expected): raise SystemExit("Member mismatch: "+str(expected-found.keys()))
 if any(hierarchy[a] != b for a,b in edges.items()): raise SystemExit("Unsupported class hierarchy")
 if any(matches[key] != 1 for key in probes): raise SystemExit("Instruction probe missing/duplicate")
-print(f"PASS: SHA-256, {len(owners)} distinct classes, {len(expected)} typed members, "
+print(f"PASS: Play {profile} SHA-256, {len(owners)} distinct classes, {len(expected)} typed members, "
       f"{len(edges)} hierarchy edges, {len(probes)} account/recipient/constructor/queue instruction sequences.")

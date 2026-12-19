@@ -1,4 +1,4 @@
-"""Verify selected notification publication edges on the exact independently signed base APK."""
+"""Verify notification publication paths in the pinned Play 3202 and 3204 base APKs."""
 import argparse
 import hashlib
 import zipfile
@@ -12,10 +12,14 @@ logger.remove()
 parser = argparse.ArgumentParser()
 parser.add_argument("apk")
 apk = parser.parse_args().apk
+profiles = {
+    "098fa3574e188a8b36bf85cef67db1fb312675a7fb94992052ebeca413ec4bcd": 3202,
+    "0139420a0a3157ba0ee12aebafe14171b3b86d9bb8b291615196db060e28a719": 3204,
+}
 with open(apk, "rb") as file:
-    actual = hashlib.file_digest(file, "sha256").hexdigest()
-if actual != "098fa3574e188a8b36bf85cef67db1fb312675a7fb94992052ebeca413ec4bcd":
-    raise SystemExit("Unsupported APK")
+    profile = profiles.get(hashlib.file_digest(file, "sha256").hexdigest())
+if profile is None:
+    raise SystemExit("Unsupported base APK")
 
 prefix = "Lcom/tencent/mm/booter/notification/"
 row = "Lcom/tencent/mm/storage/f9;"
@@ -29,7 +33,8 @@ checks = {
         ["jacks dealNotify", "Lln/d8;->I0()J", maker + "->a("],
     (maker, "a", build_signature):
         ["isRevokeMessage:%b", "notification_msg_id", "Chat_User", "Main_User",
-         "talkerCount", "Intro_Is_Muti_Talker", "Lcom/tencent/mm/ui/chatting/variants/ChattingMainUI;",
+         "talkerCount", "Intro_Is_Muti_Talker", "nofification_type", "new_msg_nofification",
+         "Lcom/tencent/mm/ui/chatting/variants/ChattingMainUI;",
          "Landroid/content/Intent;->setClass(", "Landroid/app/PendingIntent;->getActivity(",
          "Lwn/a;->d Landroid/app/PendingIntent;", prefix + "e0;->b(", item + "-><init>("],
     (item, "<init>", f"(ILjava/lang/String;{app}ZI)V"):
@@ -46,7 +51,8 @@ checks.update({
     ("Lw71/g0;", "I", "(JLjava/lang/String;Ljava/lang/String;Ljava/util/Map;Lle5/k4;)V"):
         ["Lcom/tencent/mm/booter/notification/e0;->f("],
     (host, "f", light_signature): ["notifyForLightPush", "pureIntent", "Lun/w;->g(",
-        "Main_User", "MainUI_User_Last_Msg_Type", "talkerCount", "Intro_Is_Muti_Talker",
+        "Main_User", "MainUI_User_Last_Msg_Type", "MainUI_FromFinderNotification",
+        "talkerCount", "Intro_Is_Muti_Talker", "nofification_type", "new_msg_nofification",
         "Landroid/app/PendingIntent;->getActivity(", item+"->i J", host+"->a("],
     (host, "a", "("+item+"Lyn/z;)I"): [prefix+"a;->a("],
     (prefix+"a;", "a", "("+item+"Lyn/z;)I"): [item+"->d I", "Lxn/g;->i(", item+"->a(Landroid/content/Context;)V"],
@@ -63,6 +69,7 @@ fields = {
     "Lyn/z;": {"c":"Lyn/d;"}, "Lyn/d;": {"a":"Landroid/content/Intent;"},
     item: {"i":"J", "d":"I", "h":"Ljava/lang/String;", "f":app},
 }
+static_methods = {(deal, "d"), ("Lun/w;", "g"), ("Lyb1/j1;", "g"), ("Lc61/y1;", "u")}
 wanted = set(fields) | {key[0] for key in checks}
 found = set()
 with zipfile.ZipFile(apk) as archive:
@@ -88,16 +95,20 @@ with zipfile.ZipFile(apk) as archive:
         for owner in owners:
             cls=dex.get_class(owner)
             for name,desc in fields.get(owner,{}).items():
-                matches=[v for v in cls.get_fields() if v.get_name()==name and v.get_descriptor()==desc]
+                matches=[v for v in cls.get_fields() if v.get_name()==name and v.get_descriptor()==desc
+                         and not (v.get_access_flags() & 8)]
                 if len(matches)!=1:raise SystemExit("Missing or ambiguous declared field: "+owner+name)
             for (target,name,signature),markers in checks.items():
                 if owner!=target: continue
                 methods=[m for m in cls.get_methods() if m.get_name()==name and m.get_descriptor().replace(" ","")==signature]
                 if len(methods)!=1: raise SystemExit("Missing or ambiguous declared method: "+owner+name)
+                if bool(methods[0].get_access_flags() & 8) != ((owner, name) in static_methods):
+                    raise SystemExit("Method static flag mismatch: "+owner+name)
                 body="\n".join(ins.get_output() for ins in methods[0].get_instructions())
                 for marker in markers:
                     if marker not in body: raise SystemExit("Missing edge or field: "+marker)
 if found!=wanted:raise SystemExit("A required class is missing")
-print("PASS:",len(checks),"typed methods from both producers / publication chain and",sum(map(len,fields.values())),"declared fields")
+print(f"PASS: Play {profile}, {len(checks)} typed methods from both producers / publication chain "
+      f"and {sum(map(len, fields.values()))} declared instance fields")
 
 
